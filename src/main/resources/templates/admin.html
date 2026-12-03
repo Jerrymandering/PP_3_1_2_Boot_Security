@@ -1,52 +1,271 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Панель администратора</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Admin panel</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.6.2/css/bootstrap.min.css}">
 </head>
 <body>
-<h2>Список пользователей</h2>
 
-<a th:href="@{/admin/new}">Добавить пользователя</a> |
-<a th:href="@{/user}">Мой профиль</a>
-<br><br>
+<!-- Top dark navbar -->
+<nav class="navbar navbar-dark bg-dark d-flex justify-content-between px-3">
+    <span class="navbar-text text-white">
+        <strong th:text="${currentUser.email}">admin@mail.ru</strong>
+        <span> with roles: </span>
+        <span th:text="${currentUser.rolesString}">ADMIN USER</span>
+    </span>
+    <form th:action="@{/logout}" method="post" class="mb-0">
+        <button type="submit" class="btn btn-link text-secondary p-0 text-decoration-none">Logout</button>
+    </form>
+</nav>
 
-<table border="1" cellpadding="6">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Логин</th>
-        <th>Имя</th>
-        <th>Фамилия</th>
-        <th>Email</th>
-        <th>Роли</th>
-        <th>Действия</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="u : ${users}">
-        <td th:text="${u.id}"></td>
-        <td th:text="${u.username}"></td>
-        <td th:text="${u.name}"></td>
-        <td th:text="${u.lastName}"></td>
-        <td th:text="${u.email}"></td>
-        <td>
-            <span th:each="role : ${u.roles}" th:text="${role} + ' '"></span>
-        </td>
-        <td>
-            <a th:href="@{/admin/edit(id=${u.id})}">Редактировать</a>
-            <form th:action="@{/admin/delete}" method="post" style="display:inline;">
-                <input type="hidden" name="id" th:value="${u.id}"/>
-                <button type="submit">Удалить</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Left Sidebar -->
+        <div class="col-2 px-0 pt-3 bg-white vh-100">
+            <ul class="nav flex-column nav-pills">
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/admin}">Admin</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/user}">User</a>
+                </li>
+            </ul>
+        </div>
 
-<br>
-<form th:action="@{/logout}" method="post">
-    <button type="submit">Выйти</button>
-</form>
+        <!-- Main Content -->
+        <div class="col-10 bg-light pt-3 px-4 vh-100">
+            <h1 class="mb-3">Admin panel</h1>
+
+            <!-- Tabs Header -->
+            <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="users-table-tab" data-toggle="tab" href="#users-table" role="tab">
+                        Users table
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="new-user-tab" data-toggle="tab" href="#new-user" role="tab">
+                        New User
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Tabs Content -->
+            <div class="tab-content border border-top-0 bg-white rounded-bottom">
+
+                <!-- TAB 1: All Users Table -->
+                <div class="tab-pane fade show active" id="users-table" role="tabpanel">
+                    <div class="card-header bg-light font-weight-bold h5 mb-0">All users</div>
+                    <div class="p-3">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Age</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Edit</th>
+                                <th>Delete</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="u : ${users}">
+                                <td th:text="${u.id}"></td>
+                                <td th:text="${u.name}"></td>
+                                <td th:text="${u.lastName}"></td>
+                                <td th:text="${u.age}"></td>
+                                <td th:text="${u.email}"></td>
+                                <td th:text="${u.rolesString}"></td>
+                                <td>
+                                    <button type="button" class="btn btn-info btn-sm text-white"
+                                            data-toggle="modal" th:data-target="'#editModal' + ${u.id}">
+                                        Edit
+                                    </button>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm"
+                                            data-toggle="modal" th:data-target="'#deleteModal' + ${u.id}">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Add New User -->
+                <div class="tab-pane fade" id="new-user" role="tabpanel">
+                    <div class="card-header bg-light font-weight-bold h5 mb-0">Add new user</div>
+                    <div class="row justify-content-center py-4">
+                        <div class="col-md-4 text-center font-weight-bold">
+                            <form th:action="@{/admin}" th:object="${newUser}" method="post">
+                                <div class="form-group">
+                                    <label class="mb-1">First name</label>
+                                    <input type="text" th:field="*{name}" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Last name</label>
+                                    <input type="text" th:field="*{lastName}" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Age</label>
+                                    <input type="number" th:field="*{age}" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Email</label>
+                                    <input type="email" th:field="*{email}" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Password</label>
+                                    <input type="password" th:field="*{password}" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Role</label>
+                                    <select multiple size="2" name="roleIds" class="form-control" required>
+                                        <option th:each="role : ${allRoles}"
+                                                th:value="${role.id}"
+                                                th:text="${role}">
+                                        </option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-success btn-lg mt-2">Add new user</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT & DELETE MODALS FOR EACH USER -->
+<div th:each="u : ${users}">
+
+    <!-- Edit Modal -->
+    <div class="modal fade" th:id="'editModal' + ${u.id}" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form th:action="@{/admin/edit}" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Edit user</h5>
+                        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row justify-content-center">
+                            <div class="col-md-7 text-center font-weight-bold">
+                                <div class="form-group">
+                                    <label class="mb-1">ID</label>
+                                    <input type="text" name="id" th:value="${u.id}" class="form-control" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">First name</label>
+                                    <input type="text" name="name" th:value="${u.name}" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Last name</label>
+                                    <input type="text" name="lastName" th:value="${u.lastName}" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Age</label>
+                                    <input type="number" name="age" th:value="${u.age}" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Email</label>
+                                    <input type="email" name="email" th:value="${u.email}" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Password</label>
+                                    <input type="password" name="password" class="form-control"
+                                           placeholder="Leave blank to keep current">
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Role</label>
+                                    <select multiple size="2" name="roleIds" class="form-control">
+                                        <option th:each="role : ${allRoles}"
+                                                th:value="${role.id}"
+                                                th:text="${role}"
+                                                th:selected="${u.roles.contains(role)}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Edit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div class="modal fade" th:id="'deleteModal' + ${u.id}" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form th:action="@{/admin/delete}" method="post">
+                    <input type="hidden" name="id" th:value="${u.id}">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Delete user</h5>
+                        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row justify-content-center">
+                            <div class="col-md-7 text-center font-weight-bold">
+                                <div class="form-group">
+                                    <label class="mb-1">ID</label>
+                                    <input type="text" th:value="${u.id}" class="form-control" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">First name</label>
+                                    <input type="text" th:value="${u.name}" class="form-control" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Last name</label>
+                                    <input type="text" th:value="${u.lastName}" class="form-control" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Age</label>
+                                    <input type="number" th:value="${u.age}" class="form-control" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Email</label>
+                                    <input type="email" th:value="${u.email}" class="form-control" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label class="mb-1">Role</label>
+                                    <select multiple size="2" class="form-control" disabled>
+                                        <option th:each="role : ${allRoles}"
+                                                th:text="${role}"
+                                                th:selected="${u.roles.contains(role)}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script th:src="@{/webjars/jquery/3.5.1/jquery.slim.min.js}"></script>
+<script th:src="@{/webjars/bootstrap/4.6.2/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>
+
+
+

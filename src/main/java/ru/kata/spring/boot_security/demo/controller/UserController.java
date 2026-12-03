@@ -18,8 +18,13 @@ public class UserController {
     }
 
     @GetMapping("/")
-    public String homePage() {
-        return "index";
+    public String homeRedirect() {
+        return "redirect:/login";
+    }
+
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login";
     }
 
     @GetMapping("/user")
@@ -29,5 +34,6 @@ public class UserController {
         return "user";
     }
 }
+
 
 

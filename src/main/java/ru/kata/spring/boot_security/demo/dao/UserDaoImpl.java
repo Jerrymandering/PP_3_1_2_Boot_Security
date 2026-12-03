@@ -29,7 +29,7 @@ public class UserDaoImpl implements UserDao {
     public User findByUsername(String username) {
         try {
             return entityManager.createQuery(
-                            "select u from User u left join fetch u.roles where u.username = :username", User.class)
+                            "select u from User u left join fetch u.roles where u.email = :username", User.class)
                     .setParameter("username", username)
                     .getSingleResult();
         } catch (NoResultException e) {
@@ -55,6 +55,7 @@ public class UserDaoImpl implements UserDao {
         }
     }
 }
+
 
 
 

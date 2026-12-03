@@ -34,15 +34,16 @@ public class DataInitializer implements CommandLineRunner {
             roleService.saveRole(userRole);
         }
 
-        if (userService.findByUsername("admin") == null) {
-            User admin = new User("admin", "admin", "Admin", "Adminov", "admin@mail.ru", Set.of(adminRole, userRole));
+        if (userService.findByUsername("admin@mail.ru") == null) {
+            User admin = new User("admin", "admin", 35, "admin@mail.ru", "admin", Set.of(adminRole, userRole));
             userService.saveUser(admin);
         }
 
-        if (userService.findByUsername("user") == null) {
-            User user = new User("user", "user", "User", "Userov", "user@mail.ru", Set.of(userRole));
+        if (userService.findByUsername("user@mail.ru") == null) {
+            User user = new User("user", "user", 30, "user@mail.ru", "user", Set.of(userRole));
             userService.saveUser(user);
         }
     }
 }
+
 

@@ -7,6 +7,7 @@ import ru.kata.spring.boot_security.demo.model.User;
 import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
 
+import java.security.Principal;
 import java.util.List;
 
 @Controller
@@ -22,31 +23,20 @@ public class AdminController {
     }
 
     @GetMapping
-    public String showAllUsers(Model model) {
+    public String showAdminPanel(Principal principal, Model model) {
+        model.addAttribute("currentUser", userService.findByUsername(principal.getName()));
         model.addAttribute("users", userService.getAllUsers());
+        model.addAttribute("newUser", new User());
+        model.addAttribute("allRoles", roleService.getAllRoles());
         return "admin";
     }
 
-    @GetMapping("/new")
-    public String showCreateForm(Model model) {
-        model.addAttribute("user", new User());
-        model.addAttribute("allRoles", roleService.getAllRoles());
-        return "new";
-    }
-
     @PostMapping
-    public String createUser(@ModelAttribute("user") User user,
+    public String createUser(@ModelAttribute("newUser") User user,
                              @RequestParam(value = "roleIds", required = false) List<Long> roleIds) {
         user.setRoles(roleService.getRolesByIds(roleIds));
         userService.saveUser(user);
         return "redirect:/admin";
-    }
-
-    @GetMapping("/edit")
-    public String showEditForm(@RequestParam("id") Long id, Model model) {
-        model.addAttribute("user", userService.getUserById(id));
-        model.addAttribute("allRoles", roleService.getAllRoles());
-        return "edit";
     }
 
     @PostMapping("/edit")
@@ -63,4 +53,5 @@ public class AdminController {
         return "redirect:/admin";
     }
 }
+
 
